@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#F1ECE4"/>
+  <circle cx="400" cy="430" r="190" fill="none" stroke="#B08D57" stroke-width="18"/>
+  <circle cx="400" cy="430" r="145" fill="none" stroke="#D8C39B" stroke-width="8"/>
+  <text x="400" y="710" text-anchor="middle" font-family="serif" font-size="74" fill="#6B655E">وِقَار</text>
+</svg>

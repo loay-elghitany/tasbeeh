@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  nameAr   String
+  slug     String    @unique
+  imageUrl String
+  products Product[]
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  sku         String      @unique
+  nameAr      String
+  slug        String      @unique
+  descriptionAr String
+  material    String
+  beadCount   Int
+  beadSize    String
+  beadCut     String
+  weightGrams Float
+  tasselType  String
+  basePriceSAR Float
+  stock       Int         @default(0)
+  isUnique    Boolean     @default(false)
+  isFeatured  Boolean     @default(false)
+  images      String[]
+  videoUrl    String?
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id])
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique
+  customerName   String
+  customerPhone  String
+  country        String
+  city           String
+  address        String
+  currency       String
+  subtotal       Float
+  shippingCost   Float
+  giftFee        Float         @default(0)
+  totalAmount    Float
+  paymentMethod  String
+  paymentStatus  PaymentStatus @default(PENDING)
+  receiptUrl     String?
+  orderStatus    OrderStatus   @default(NEW)
+  trackingNumber String?
+  isGift         Boolean       @default(false)
+  giftBoxType    String?
+  giftMessage    String?
+  engravingText  String?
+  items          OrderItem[]
+  createdAt      DateTime      @default(now())
+}
+
+model OrderItem {
+  id              String  @id @default(cuid())
+  orderId         String
+  productId       String
+  quantity        Int     @default(1)
+  unitPrice       Float
+  customConfigJson Json?
+  order           Order   @relation(fields: [orderId], references: [id])
+  product         Product @relation(fields: [productId], references: [id])
+}
+
+model AbandonedCart {
+  id            String   @id @default(cuid())
+  customerPhone String
+  customerName  String?
+  cartJson      Json
+  recovered     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model StoreSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+model BuilderOption {
+  id          String   @id @default(cuid())
+  group       String
+  nameAr      String
+  description String?
+  priceSAR    Decimal  @db.Decimal(10, 2)
+  imageUrl    String?
+  colorHex    String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
